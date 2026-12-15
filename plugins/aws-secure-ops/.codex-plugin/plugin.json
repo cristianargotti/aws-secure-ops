@@ -1,6 +1,6 @@
 {
   "name": "aws-secure-ops",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Dual-runtime AWS CLI guardrails: full Claude protocol and fail-closed read-only Codex enforcement.",
   "author": {
     "name": "Cristian Reyes",

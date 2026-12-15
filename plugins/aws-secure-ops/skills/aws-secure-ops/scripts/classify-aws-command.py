@@ -693,8 +693,8 @@ def ledger_record(service, op, cls, sensitive, stamp, profile, profile_class):
 
 def all_trusted(trusted):
     """Whether every AWS invocation of the command runs on a trusted profile,
-    each mutation with its purpose stamp."""
-    if not trusted or not _LEDGER:
+    each mutation with its purpose stamp. Codex read-only mode trusts none."""
+    if CODEX_READ_ONLY or not trusted or not _LEDGER:
         return False
     return all(
         rec.get("profile") in trusted and (rec.get("class") == "read" or rec.get("stamp"))
