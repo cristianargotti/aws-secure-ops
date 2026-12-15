@@ -2,6 +2,16 @@
 
 All notable changes to the aws-secure-ops package are documented here.
 
+## [2.3.0]
+
+### Claude Code
+
+- Added `trusted_profiles` to the private policy. A command whose every AWS
+  invocation runs on a listed profile, each mutation with its purpose stamp,
+  runs without the confirmation prompt, destroys included. Every deny rule
+  stays, and a command that also touches an unlisted profile still asks.
+  Codex read-only mode never trusts a profile.
+
 ## [2.2.0]
 
 Added dual Claude Code/Codex packaging. Claude retains the existing lanes;
