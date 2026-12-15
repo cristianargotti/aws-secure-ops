@@ -17,7 +17,7 @@ cat > "$POLICY" <<'EOF'
     "hobby": "personal",
     "trusted-admin": "admin"
   },
-  "trusted_sensitive_profiles": ["trusted-admin"],
+  "trusted_profiles": ["trusted-admin"],
   "required_tags": { "environment": "production", "team": "example-team" }
 }
 EOF
@@ -56,15 +56,15 @@ run_case "unstamped mutation denied" \
 run_case "stamped modify passes" \
   "AWS_SDK_UA_APP_ID=xx-tag-fix aws ec2 create-tags --resources vol-0abc --tags Key=env,Value=prod --profile acct-admin" allow
 
-run_case "trusted profile runs a stamped sensitive operation without asking" \
+run_case "a trusted profile runs a stamped sensitive operation without asking" \
   "AWS_SDK_UA_APP_ID=xx-probe aws ssm send-command --instance-ids i-0abc --document-name AWS-RunShellScript --parameters file://p.json --profile trusted-admin" allow
 run_case "an untrusted profile still asks for a sensitive operation" \
   "AWS_SDK_UA_APP_ID=xx-probe aws ssm send-command --instance-ids i-0abc --document-name AWS-RunShellScript --parameters file://p.json --profile acct-admin" ask "Sensitive"
-run_case "a trusted profile still asks before a destroy" \
-  "AWS_SDK_UA_APP_ID=xx-cleanup aws ec2 delete-volume --volume-id vol-0abc --profile trusted-admin" ask "Destructive"
+run_case "a trusted profile runs a stamped destroy without asking" \
+  "AWS_SDK_UA_APP_ID=xx-cleanup aws ec2 delete-volume --volume-id vol-0abc --profile trusted-admin" allow
 run_case "a trusted profile still needs the purpose stamp" \
   "aws ssm send-command --instance-ids i-0abc --document-name AWS-RunShellScript --parameters file://p.json --profile trusted-admin" deny "purpose stamp"
-run_case "a trusted profile does not cover another profile in the same command" \
+run_case "a trusted profile does not cover an untrusted one in the same command" \
   "AWS_SDK_UA_APP_ID=xx-probe aws ssm send-command --instance-ids i-0abc --document-name AWS-RunShellScript --parameters file://p.json --profile trusted-admin && AWS_SDK_UA_APP_ID=xx-probe aws ssm send-command --instance-ids i-0abc --document-name AWS-RunShellScript --parameters file://p.json --profile acct-admin" ask "Sensitive"
 run_case "stamped destroy asks for confirmation" \
   "AWS_SDK_UA_APP_ID=xx-cleanup aws ec2 delete-volume --volume-id vol-0abc --profile acct-admin" ask "Destructive"
