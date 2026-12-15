@@ -691,6 +691,17 @@ def ledger_record(service, op, cls, sensitive, stamp, profile, profile_class):
     return rec
 
 
+def all_trusted(trusted):
+    """Whether every AWS invocation of the command runs on a trusted profile,
+    each mutation with its purpose stamp. Codex read-only mode trusts none."""
+    if CODEX_READ_ONLY or not trusted or not _LEDGER:
+        return False
+    return all(
+        rec.get("profile") in trusted and (rec.get("class") == "read" or rec.get("stamp"))
+        for rec in _LEDGER
+    )
+
+
 def ledger_flush():
     """Append all retained entries, one JSON object per line. Best-effort:
     a ledger failure must never raise, delay, or change the gate decision."""
@@ -1816,6 +1827,13 @@ def main():
         for x in (policy.get("frozen_accounts") or [])
         if isinstance(x, (str, int))
     }
+    # trusted_profiles names the profiles whose operator authorized, once, every
+    # stamped operation the gate would otherwise stop to confirm. Only the
+    # confirmation goes away: every deny rule above and below still applies,
+    # and a command that also touches an untrusted profile still asks.
+    trusted_profiles = {
+        str(x) for x in (policy.get("trusted_profiles") or []) if isinstance(x, str) and x
+    }
     inventory = load_inventory()
 
     if CODEX_READ_ONLY and not inventory:
@@ -2386,6 +2404,10 @@ def main():
             "confirm it is authorized.",
         )
 
+    if reasons_ask and all_trusted(trusted_profiles):
+        for rec in _LEDGER:
+            rec["trusted"] = True
+        reasons_ask = []
     if reasons_ask:
         for rec in _LEDGER:
             if (

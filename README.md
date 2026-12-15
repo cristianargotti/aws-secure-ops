@@ -93,6 +93,7 @@ file. Example:
     "personal-lab": "personal"
   },
   "frozen_accounts": ["legacy-frozen"],
+  "trusted_profiles": ["prod-admin"],
   "required_tags": {
     "environment": "production",
     "team": "team-name",
@@ -104,6 +105,11 @@ file. Example:
   "ledger": true
 }
 ```
+
+`trusted_profiles` lists the profiles whose operator authorized, once, every
+stamped operation the gate would stop to confirm. On those profiles the
+confirmation prompt goes away; every deny rule still applies, and a command that
+also touches an unlisted profile still asks.
 
 Claude treats the policy as optional. Codex requires a user-owned regular file
 with mode 600 and permits only profiles classified `readonly`. Inherited CA or
